@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Acadence</title>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <meta name="theme-color" content="#090d16" />
+  <meta name="description" content="Acadence is a premium college scheduling PWA for classes, assignments, and weekly execution." />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Plan. Focus. Achieve.</p>
+        <div class="brand-lockup"><img src="assets/acadence-logo-dark.png" alt="Acadence logo" /><h1>acadence</h1></div>
+      </div>
+
+      <div class="header-actions">
+        <button id="exportBtn" class="ghost-btn">Export Backup</button>
+        <label class="ghost-btn file-label">
+          Import
+          <input id="importInput" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section id="todayView" class="view active">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Command Deck</p>
+            <h2 id="todayTitle">Today</h2>
+          </div>
+          <button id="quickAssignmentBtn" class="primary-btn">+ Assignment</button>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="stat-card">
+            <span id="statClassesToday">0</span>
+            <p>Classes Today</p>
+          </article>
+          <article class="stat-card">
+            <span id="statDueToday">0</span>
+            <p>Due Today</p>
+          </article>
+          <article class="stat-card danger">
+            <span id="statOverdue">0</span>
+            <p>Overdue</p>
+          </article>
+          <article class="stat-card">
+            <span id="statWeekLoad">0h</span>
+            <p>Work Left This Week</p>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel">
+            <h3>Today's Classes</h3>
+            <div id="todayClassesList" class="card-list empty-target"></div>
+          </section>
+
+          <section class="panel">
+            <h3>Due Today</h3>
+            <div id="dueTodayList" class="card-list empty-target"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <h3>Overdue</h3>
+          <div id="overdueList" class="card-list empty-target"></div>
+        </section>
+      </section>
+
+      <section id="weekView" class="view">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Weekly Cadence</p>
+            <h2>This Week</h2>
+          </div>
+          <button id="addAssignmentWeekBtn" class="primary-btn">+ Assignment</button>
+        </div>
+
+        <div id="weekGrid" class="week-grid"></div>
+      </section>
+
+      <section id="classesView" class="view">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Course Load</p>
+            <h2>Your Schedule</h2>
+          </div>
+          <button id="addClassBtn" class="primary-btn">+ Class</button>
+        </div>
+
+        <div id="classesList" class="class-grid empty-target"></div>
+      </section>
+
+      <section id="assignmentsView" class="view">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Execution List</p>
+            <h2>Task List</h2>
+          </div>
+          <button id="addAssignmentBtn" class="primary-btn">+ Assignment</button>
+        </div>
+
+        <div class="filters">
+          <select id="assignmentClassFilter">
+            <option value="all">All Classes</option>
+          </select>
+
+          <select id="assignmentStatusFilter">
+            <option value="active">Active</option>
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+
+        <div id="assignmentsList" class="card-list empty-target"></div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Control Room</p>
+            <h2>App Data</h2>
+          </div>
+        </div>
+
+        <section class="panel">
+          <h3>Backup</h3>
+          <p class="muted">
+            Export creates a JSON backup of every Acadence entry saved in this browser: classes, class dates, class times, professors, assignments, notes, completion status, and app data. Import replaces current app data.
+          </p>
+
+          <div class="settings-actions">
+            <button id="settingsExportBtn" class="primary-btn">Export Backup</button>
+            <label class="secondary-btn file-label">
+              Import Backup
+              <input id="settingsImportInput" type="file" accept="application/json" hidden />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel danger-zone">
+          <h3>Danger Zone</h3>
+          <p class="muted">This deletes all saved classes and assignments from this browser.</p>
+          <button id="resetBtn" class="danger-btn">Reset All Data</button>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" data-view="todayView">Today</button>
+      <button class="nav-btn" data-view="weekView">Week</button>
+      <button class="nav-btn" data-view="classesView">Classes</button>
+      <button class="nav-btn" data-view="assignmentsView">Tasks</button>
+      <button class="nav-btn" data-view="settingsView">Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="classDialog" class="modal">
+    <form id="classForm" method="dialog">
+      <div class="modal-header">
+        <h2 id="classDialogTitle">Add Class</h2>
+        <button type="button" class="icon-btn close-modal" data-close="classDialog" aria-label="Close class form">x</button>
+      </div>
+
+      <input type="hidden" id="classId" />
+
+      <label>
+        Class Name
+        <input id="className" type="text" required placeholder="Biology 101" />
+      </label>
+
+      <label>
+        Professor
+        <input id="classProfessor" type="text" placeholder="Dr. Smith" />
+      </label>
+
+      <label>
+        Location
+        <input id="classLocation" type="text" placeholder="Science Hall 203" />
+      </label>
+
+      <div class="form-row">
+        <label>
+          First Class Date
+          <input id="classStartDate" type="date" />
+        </label>
+
+        <label>
+          Last Class Date
+          <input id="classEndDate" type="date" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          Start Time
+          <input id="classStartTime" type="time" required />
+        </label>
+
+        <label>
+          End Time
+          <input id="classEndTime" type="time" required />
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Class Days</legend>
+        <div class="day-picker">
+          <label><input type="checkbox" name="classDays" value="Mon" /> Mon</label>
+          <label><input type="checkbox" name="classDays" value="Tue" /> Tue</label>
+          <label><input type="checkbox" name="classDays" value="Wed" /> Wed</label>
+          <label><input type="checkbox" name="classDays" value="Thu" /> Thu</label>
+          <label><input type="checkbox" name="classDays" value="Fri" /> Fri</label>
+          <label><input type="checkbox" name="classDays" value="Sat" /> Sat</label>
+          <label><input type="checkbox" name="classDays" value="Sun" /> Sun</label>
+        </div>
+      </fieldset>
+
+      <label>
+        Color
+        <input id="classColor" type="color" value="#3b82f6" />
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn close-modal" data-close="classDialog">Cancel</button>
+        <button type="submit" class="primary-btn">Save Class</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="assignmentDialog" class="modal">
+    <form id="assignmentForm" method="dialog">
+      <div class="modal-header">
+        <h2 id="assignmentDialogTitle">Add Assignment</h2>
+        <button type="button" class="icon-btn close-modal" data-close="assignmentDialog" aria-label="Close assignment form">x</button>
+      </div>
+
+      <input type="hidden" id="assignmentId" />
+
+      <label>
+        Assignment Title
+        <input id="assignmentTitle" type="text" required placeholder="Lab Report" />
+      </label>
+
+      <label>
+        Class
+        <select id="assignmentClass" required></select>
+      </label>
+
+      <div class="form-row">
+        <label>
+          Due Date
+          <input id="assignmentDueDate" type="date" required />
+        </label>
+
+        <label>
+          Due Time
+          <input id="assignmentDueTime" type="time" value="23:59" />
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          Priority
+          <select id="assignmentPriority">
+            <option value="normal">Normal</option>
+            <option value="important">Important</option>
+            <option value="critical">Critical</option>
+          </select>
+        </label>
+
+        <label>
+          Estimated Minutes
+          <input id="assignmentEstimate" type="number" min="0" step="15" value="60" />
+        </label>
+      </div>
+
+      <label>
+        Notes
+        <textarea id="assignmentNotes" rows="3" placeholder="Optional notes"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn close-modal" data-close="assignmentDialog">Cancel</button>
+        <button type="submit" class="primary-btn">Save Assignment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
